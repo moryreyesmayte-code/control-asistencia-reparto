@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control de Asistencia de Reparto</title>
+<meta name="claude:search" content="Aplicación para registrar la asistencia diaria del personal de reparto por fecha y unidad: camiones con un chofer y hasta dos auxiliares, y Porter con un chofer y un auxiliar. Incluye lista maestra de trabajadores, unidades, estados de asistencia, reportes diarios y mensuales y exportación CSV. Tarjetas por unidad con selectores táctiles, pensada para tablet y laptop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f3,#16191c);--panel:light-dark(#ffffff,#1f2327);--steel:light-dark(#d5dbe0,#2a3036);
+--ink:light-dark(#111417,#eef1f3);--sub:light-dark(#566069,#a3adb6);--line:light-dark(#c9d0d6,#353c43);
+--acc:#e8251a;--top:light-dark(#111417,#0c0e10);--focus:light-dark(#111417,#ffffff);
+--ok:light-dark(#d7f0df,#173a24);--okt:light-dark(#14592f,#8fe0ad);--warn:light-dark(#fff0c2,#3d3210);--warnt:light-dark(#6b5000,#f2d06b);
+--bad:light-dark(#fde0dc,#45191a);--badt:light-dark(#9b1c12,#ff9d92);--or:light-dark(#ffe6d0,#43280f);--ort:light-dark(#8a4200,#ffb871);
+--blu:light-dark(#dfe9fb,#18294a);--blut:light-dark(#1d4f91,#9cc2ff);--gry:light-dark(#e6eaee,#2c3238);--gryt:light-dark(#46505c,#c3cbd3);
+--pur:light-dark(#ece2fb,#2f2147);--purt:light-dark(#5a2d91,#cfb2ff);--cya:light-dark(#d9f2f7,#123a42);--cyat:light-dark(#0c5f70,#86dcef)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(22px,3vw,32px)}h2{font-size:22px}h3{font-size:20px}
+header{background:var(--top);color:#fff}
+.bar{max-width:1240px;margin:0 auto;padding:14px 16px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.quien{display:flex;gap:8px;align-items:center;font-size:14px}
+.rol{background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-weight:600;font-size:13px}
+nav{max-width:1240px;margin:0 auto;padding:0 8px;display:flex;overflow-x:auto;scrollbar-width:none}
+nav a{color:#c5ccd3;text-decoration:none;padding:14px 12px 12px;border-bottom:4px solid transparent;white-space:nowrap;font-weight:500;min-height:48px}
+nav a[aria-current=page]{color:#fff;border-bottom-color:var(--acc)}
+main{max-width:1240px;margin:0 auto;padding:16px 16px 64px}
+section[hidden]{display:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.fechabox{display:flex;gap:6px;align-items:center}
+.larga{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:clamp(20px,2.6vw,28px);flex:1 1 240px}
+.larga::first-letter{text-transform:uppercase}
+input,select,textarea,button{font:inherit;color:inherit}
+input,select,textarea{width:100%;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:16px}
+textarea{min-height:56px;resize:vertical}
+input:disabled,select:disabled,textarea:disabled{background:var(--steel);opacity:.75}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button{min-height:48px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;white-space:nowrap}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.acc{background:var(--acc);color:#fff;border-color:var(--acc)}
+button.chico{min-height:40px;padding:6px 12px;font-size:14px}
+button.icono{width:48px;padding:0}
+button.peligro{color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:4px 12px;font-size:14px}
+.big{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.cifra{background:var(--steel);border-radius:12px;padding:12px 16px;flex:1 1 150px}
+.cifra b{display:block;font-family:"Inter Tight",sans-serif;font-size:36px;line-height:1}
+.cifra span{font-size:14px;color:var(--sub)}
+.ins{display:inline-block;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.e-verde{background:var(--ok);color:var(--okt)}.e-amarillo{background:var(--warn);color:var(--warnt)}.e-rojo{background:var(--bad);color:var(--badt)}
+.e-naranja{background:var(--or);color:var(--ort)}.e-azul{background:var(--blu);color:var(--blut)}.e-gris{background:var(--gry);color:var(--gryt)}
+.e-morado{background:var(--pur);color:var(--purt)}.e-celeste{background:var(--cya);color:var(--cyat)}
+.banner{border-radius:10px;padding:12px 14px;margin-bottom:16px;font-weight:500;background:var(--warn);color:var(--warnt)}
+.banner.info{background:var(--blu);color:var(--blut)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:960px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1400px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.card.sucia{border-color:#d9a400;box-shadow:0 0 0 2px light-dark(#f6e2a8,#5a4710)}
+.cab{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.sub{color:var(--sub);font-size:14px}
+.fila{display:grid;grid-template-columns:5.6rem minmax(0,1fr);gap:8px;padding:8px;border-radius:10px;background:var(--bg);border-left:6px solid var(--line)}
+.fila b{padding-top:12px}
+.ctl{display:grid;gap:6px}
+.ctl .a{display:grid;grid-template-columns:minmax(0,1fr) 9.5rem;gap:6px}
+.ctl .b{display:grid;grid-template-columns:8.8rem minmax(0,1fr);gap:6px}
+.l-verde{border-left-color:#2e9e5b}.l-amarillo{border-left-color:#d9a400}.l-rojo{border-left-color:#e8251a}.l-naranja{border-left-color:#e07a1f}
+.l-azul{border-left-color:#3b7bd1}.l-gris{border-left-color:#8a96a3}.l-morado{border-left-color:#8a55d1}.l-celeste{border-left-color:#1aa3bf}
+.acc-row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+label.campo{display:grid;gap:4px;font-weight:600;font-size:14px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--sub);background:var(--steel)}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.titulo{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px}
+.tabs{display:flex;gap:6px;margin-bottom:16px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+dialog{border:none;border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));background:var(--panel);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.5)}
+dialog form{padding:20px;display:grid;gap:12px}
+.err{color:var(--acc);font-weight:600}
+.err:empty{display:none}
+#avisos{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:grid;gap:8px;width:min(520px,calc(100vw - 24px));z-index:9}
+.aviso{background:#14592f;color:#fff;border-radius:10px;padding:12px 14px;font-weight:600;box-shadow:0 6px 18px rgb(0 0 0/.25)}
+.aviso.mal{background:var(--acc)}
+.ayuda p,.ayuda li{max-width:70ch}
+@media(max-width:600px){
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub)}.stack td:empty{display:none}
+ .fila{grid-template-columns:minmax(0,1fr)}.fila b{padding-top:0}
+ .ctl .a,.ctl .b{grid-template-columns:minmax(0,1fr)}
+ .fechabox{width:100%}.fechabox input{flex:1}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <h1>Control de Asistencia de Reparto</h1>
+  <div class="quien"><span id="quienNombre">Conectando…</span><span class="rol" id="quienRol" hidden></span></div>
+ </div>
+ <nav aria-label="Secciones">
+  <a href="#registro">Registro diario</a>
+  <a href="#reportes">Reportes</a>
+  <a href="#trabajadores">Trabajadores</a>
+  <a href="#unidades">Unidades</a>
+  <a href="#ayuda">Ayuda y accesos</a>
+ </nav>
+</header>
+<main>
+ <div class="banner" id="estadoConexion">Conectando con la base de datos…</div>
+
+ <section id="v-registro">
+  <div class="panel tools">
+   <div class="fechabox">
+    <button class="icono" id="diaAnt" aria-label="Día anterior">◀</button>
+    <input type="date" id="fecha" aria-label="Fecha del registro">
+    <button class="icono" id="diaSig" aria-label="Día siguiente">▶</button>
+    <button id="btnHoy">Hoy</button>
+   </div>
+   <div class="larga" id="fechaLarga"></div>
+   <div class="acc-row">
+    <button id="btnCopiar">Copiar día anterior</button>
+    <button class="acc" id="btnGuardarTodo" disabled>Guardar todo</button>
+   </div>
+  </div>
+  <div class="banner info" id="soloLectura" hidden></div>
+  <div class="chips" id="resumenDia"></div>
+  <div class="grid" id="grilla"></div>
+ </section>
+
+ <section id="v-reportes" hidden>
+  <div class="tabs" role="tablist">
+   <button role="tab" id="tabDiario" aria-selected="true">Reporte diario</button>
+   <button role="tab" id="tabMensual" aria-selected="false">Reporte mensual</button>
+  </div>
+  <div class="panel" id="repDiario">
+   <div class="titulo"><h2>Reporte diario</h2>
+    <div class="acc-row"><input type="date" id="repFecha" style="width:auto" aria-label="Fecha del reporte"><button id="csvDiario">Descargar CSV</button><button id="copDiario">Copiar CSV</button></div></div>
+   <div id="repDiarioCuerpo"></div>
+  </div>
+  <div class="panel" id="repMensual" hidden>
+   <div class="titulo"><h2>Reporte mensual por trabajador</h2>
+    <div class="acc-row"><input type="month" id="repMes" style="width:auto" aria-label="Mes del reporte"><button id="csvResumen">CSV resumen</button><button id="csvDetalle">CSV detalle</button><button id="copResumen">Copiar resumen</button></div></div>
+   <p class="sub">Días trabajados = Presente + Tardanza. Solo cuentan los días con registro.</p>
+   <div id="repMensualCuerpo"></div>
+  </div>
+ </section>
+
+ <section id="v-trabajadores" hidden>
+  <div class="panel">
+   <div class="titulo"><h2>Lista maestra de trabajadores</h2><button class="pri" id="nuevoTrab" hidden>+ Nuevo trabajador</button></div>
+   <p class="sub" id="notaTrab"></p>
+   <div class="tools" style="margin-bottom:12px">
+    <input type="search" id="buscarTrab" placeholder="Buscar por nombre o documento" style="flex:1 1 260px;width:auto" aria-label="Buscar trabajador">
+    <select id="filtroTrab" style="width:auto" aria-label="Filtro"><option value="activos">Activos</option><option value="inactivos">Inactivos</option><option value="todos">Todos</option></select>
+   </div>
+   <div class="scroll"><table class="stack" id="tablaTrab"><thead><tr><th>Nombre</th><th>Documento</th><th>Teléfono</th><th>Puesto habitual</th><th>Estado</th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
+ </section>
+
+ <section id="v-unidades" hidden>
+  <div class="panel">
+   <div class="titulo"><h2>Unidades</h2><button class="pri" id="nuevaUni" hidden>+ Nueva unidad</button></div>
+   <p class="sub">Camión: 1 chofer y hasta 2 auxiliares. Porter: 1 chofer y 1 auxiliar.</p>
+   <div class="scroll"><table class="stack" id="tablaUni"><thead><tr><th>Código</th><th>Tipo</th><th>Placa</th><th>Descripción</th><th>Estado</th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
+ </section>
+
+ <section id="v-ayuda" class="ayuda" hidden>
+  <div class="panel">
+   <h2>Cómo dar acceso</h2>
+   <ol>
+    <li><b>Administradora</b>: es la dueña de esta página (quien la creó). Solo ella puede crear, editar o desactivar trabajadores y unidades, y puede registrar cualquier fecha.</li>
+    <li><b>Registradoras</b>: en claude.ai, abre esta página, toca <b>Compartir</b> e invita a cada registradora por su correo. Si es de fuera de tu organización, dale el nivel <b>Editor</b>; si es de tu mismo equipo, basta con <b>Colaborador</b>. Cada una entra con su propia cuenta de Claude.</li>
+    <li>Quien no esté invitada, o tenga solo nivel Lector o Comentarista, <b>no puede ver ni modificar</b> los datos.</li>
+    <li>Para quitar el acceso a alguien, elimínala de la lista de <b>Compartir</b>.</li>
+   </ol>
+   <h2 style="margin-top:20px">Qué protege el servidor y qué no</h2>
+   <ul>
+    <li>Protegido por el servidor de Claude: solo la dueña modifica trabajadores y unidades; solo las personas invitadas leen y registran asistencia; los datos se guardan en el servidor, no en la tablet.</li>
+    <li>Controlado solo por la pantalla: que una registradora no corrija fechas de más de 2 días atrás y que un trabajador no quede en dos unidades el mismo día. Una persona con acceso de Editor que manipulara la página podría saltarse esas dos reglas. Cada registro guarda quién lo hizo y a qué hora.</li>
+    <li>Las cuentas de Editor también pueden publicar cambios en esta página. Invita como Editor solo a personas de confianza.</li>
+   </ul>
+   <p class="sub">Si necesitas que esas reglas también las imponga la base de datos, usa la versión con Supabase del repositorio de GitHub.</p>
+  </div>
+ </section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"><h2 id="dlgTitulo"></h2><div id="dlgCuerpo" style="display:grid;gap:12px"></div><p class="err" id="dlgError"></p><div class="acc-row"><button type="button" id="dlgCancelar">Cancelar</button><button class="pri" id="dlgOk">Guardar</button></div></form></dialog>
+<div id="avisos" aria-live="polite"></div>
+
+<script>
+{
+// ---------------- Constantes ----------------
+const DIAS_REGISTRADORA = 2;
+const ESTADOS = [
+ {v:'presente',t:'Presente',c:'verde'},{v:'tardanza',t:'Tardanza',c:'amarillo'},{v:'falta',t:'Falta',c:'rojo'},
+ {v:'falta_justificada',t:'Falta justificada',c:'naranja'},{v:'permiso',t:'Permiso',c:'azul'},{v:'descanso',t:'Descanso',c:'gris'},
+ {v:'vacaciones',t:'Vacaciones',c:'morado'},{v:'descanso_medico',t:'Descanso médico',c:'celeste'}];
+const eTxt = v => ESTADOS.find(e=>e.v===v)?.t ?? v;
+const eCol = v => ESTADOS.find(e=>e.v===v)?.c ?? 'gris';
+const TIPO = {camion:'Camión', porter:'Porter'};
+const MAXAUX = {camion:2, porter:1};
+const PUESTO_H = {chofer:'Chofer', auxiliar:'Auxiliar', ambos:'Chofer / Auxiliar'};
+const CON_HORA = new Set(['presente','tardanza']);
+
+// ---------------- Utilidades ----------------
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids){
+ const el = document.createElement(tag);
+ for (const [k,v] of Object.entries(attrs||{})){
+  if (v===undefined||v===null||v===false) continue;
+  if (k==='class') el.className=v;
+  else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+  else if (k==='value') el.value=v;
+  else if (k==='disabled'||k==='selected'||k==='checked'||k==='required') el[k]=!!v;
+  else el.setAttribute(k, v===true?'':String(v));
+ }
+ for (const c of kids.flat(Infinity)){ if (c===null||c===undefined||c===false) continue; el.append(c instanceof Node?c:document.createTextNode(String(c))); }
+ return el;
+}
+const ins = (t,c) => h('span',{class:'ins e-'+c},t);
+const pad = n => String(n).padStart(2,'0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const hoy = () => iso(new Date());
+const masDias = (f,n) => { const [y,m,d]=f.split('-').map(Number); return iso(new Date(y,m-1,d+n)); };
+const larga = f => { const [y,m,d]=f.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); };
+const finMes = am => { const [y,m]=am.split('-').map(Number); return iso(new Date(y,m,0)); };
+const nuevoId = () => (crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/[^a-zA-Z0-9-]/g,'');
+function aviso(t, mal){ const a=h('div',{class:'aviso'+(mal?' mal':''),role:mal?'alert':'status'},t); $('avisos').append(a); setTimeout(()=>a.remove(), mal?7000:3500); }
+function msgError(e){
+ const c = e?.code;
+ if (c==='invalid_argument') return 'No tienes permiso para guardar esto. Pide a la administradora que te invite con acceso de Editor o Colaborador.';
+ if (c==='quota_exceeded') return 'La base de datos está llena. Avisa a la administradora.';
+ if (c==='unavailable'||c==='revoked') return 'Sin conexión con el servidor. NO se guardó; inténtalo de nuevo.';
+ return 'No se pudo guardar: ' + (e?.message || 'error desconocido');
+}
+
+// ---------------- Estado ----------------
+let db=null, user=null, yo=null, esAdmin=false;
+let trab=[], unis=[], diaDoc=null, diaListo=false, diaRecibido=false;
+let fecha = hoy();
+let borr = {}; // unidadId -> {obs, slots:{'chofer-1':{t,e,h,o}}, sucio, por, at}
+let vista = 'registro';
+const trabPorId = () => new Map(trab.map(t=>[t.id,t]));
+const unisVisibles = () => unis.filter(u => u.activo || diaDoc?.unidades?.[u.id]).sort((a,b)=>a.codigo.localeCompare(b.codigo,'es'));
+const slotsDe = u => { const s=[{p:'chofer',o:1,et:'Chofer'}]; for(let i=1;i<=MAXAUX[u.tipo];i++) s.push({p:'auxiliar',o:i,et:MAXAUX[u.tipo]>1?'Auxiliar '+i:'Auxiliar'}); return s; };
+const vacio = () => ({t:'',e:'presente',h:'',o:''});
+const editable = () => esAdmin || (fecha<=hoy() && fecha>=masDias(hoy(),-DIAS_REGISTRADORA));
+
+// ---------------- Vistas (hash) ----------------
+const VISTAS = ['registro','reportes','trabajadores','unidades','ayuda'];
+function mostrar(){
+ const v = location.hash.slice(1);
+ vista = VISTAS.includes(v) ? v : 'registro';
+ for (const x of VISTAS) $('v-'+x).hidden = x!==vista;
+ for (const a of document.querySelectorAll('nav a')) a.toggleAttribute('aria-current', a.getAttribute('href')==='#'+vista) && a.setAttribute('aria-current','page');
+ if (vista==='reportes') (pestana==='diario'?cargarDiario:cargarMensual)();
+}
+addEventListener('hashchange', mostrar);
+
+// ---------------- Registro diario ----------------
+function borradorDe(u){
+ const reg = diaDoc?.unidades?.[u.id];
+ const slots = {};
+ for (const s of slotsDe(u)) slots[s.p+'-'+s.o] = vacio();
+ for (const p of reg?.puestos||[]) slots[p.puesto+'-'+p.orden] = {t:p.trabajadorId||'', e:p.estado||'presente', h:p.hora||'', o:p.obs||''};
+ return {obs:reg?.obs||'', slots, sucio:false, existe:!!reg && (reg.puestos||[]).length>0, por:reg?.por||null, at:reg?.at||null};
+}
+function hayCambios(){ return Object.values(borr).some(b=>b.sucio); }
+function marcar(){
+ const n = Object.values(borr).filter(b=>b.sucio).length;
+ const b = $('btnGuardarTodo'); b.disabled = !n || !editable(); b.textContent = n?`Guardar todo (${n})`:'Guardar todo';
+ if (hot) hot.snapshot(()=>({vista,fecha,borr:Object.fromEntries(Object.entries(borr).filter(([,x])=>x.sucio))}));
+}
+function dibujarRegistro(soloLimpias){
+ $('fecha').value = fecha; $('fechaLarga').textContent = larga(fecha);
+ const ed = editable();
+ $('soloLectura').hidden = ed;
+ $('soloLectura').textContent = ed ? '' : `Solo lectura: como registradora puedes registrar hoy y hasta ${DIAS_REGISTRADORA} días atrás. Para otras fechas, pide la corrección a la administradora.`;
+ $('btnCopiar').disabled = !ed;
+ const lista = unisVisibles();
+ for (const u of lista) if (!borr[u.id] || (!borr[u.id].sucio && soloLimpias!==false)) borr[u.id] = borr[u.id]?.sucio ? borr[u.id] : borradorDe(u);
+ const g = $('grilla');
+ if (!lista.length){ g.replaceChildren(h('div',{class:'panel'}, esAdmin?'Aún no hay unidades. Créalas en la pestaña Unidades.':'Aún no hay unidades. Pide a la administradora que las registre.')); resumen(); marcar(); return; }
+ const activo = document.activeElement;
+ const existentes = new Map([...g.children].map(c=>[c.dataset.u,c]));
+ const nuevos = lista.map(u => {
+  const viejo = existentes.get(u.id);
+  if (viejo && (borr[u.id].sucio || viejo.contains(activo))) return viejo; // no tocar lo que se está editando
+  return tarjeta(u);
+ });
+ g.replaceChildren(...nuevos);
+ opciones(); resumen(); marcar();
+}
+function tarjeta(u){
+ const b = borr[u.id], ed = editable();
+ const est = h('span',{class:'sub'});
+ const btnG = h('button',{class:'pri',disabled:true},'Guardar');
+ const card = h('article',{class:'card','data-u':u.id});
+ const refrescar = () => {
+  card.classList.toggle('sucia', b.sucio); btnG.disabled = !b.sucio || !ed;
+  if (b.sucio) est.replaceChildren(ins('Cambios sin guardar','amarillo'));
+  else if (b.existe) est.replaceChildren(ins('Guardado','verde'), b.at?' '+new Date(b.at).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}):'');
+  else est.replaceChildren(ins('Sin registrar','gris'));
+ };
+ const cambio = () => { b.sucio = true; refrescar(); marcar(); resumen(); };
+ btnG.addEventListener('click', async () => { btnG.disabled=true; btnG.textContent='Guardando…'; await guardar([u.id]); btnG.textContent='Guardar'; refrescar(); });
+ const filas = slotsDe(u).map(s => fila(u, s, b.slots[s.p+'-'+s.o], ed, cambio));
+ const obs = h('textarea',{id:'obs-'+u.id,maxlength:500,disabled:!ed,placeholder:'Ruta, incidencias, etc.'}); obs.value = b.obs;
+ obs.addEventListener('input',()=>{ b.obs=obs.value; cambio(); });
+ const porTxt = h('span',{class:'sub'});
+ if (b.por && user) user.profiles([b.por]).then(ps=>{ const n=ps?.[b.por]?.name; if(n) porTxt.textContent=' · por '+n; }).catch(()=>{});
+ card.append(...[
+  h('div',{class:'cab'}, h('div',{}, h('h3',{},u.codigo), h('div',{class:'sub'}, TIPO[u.tipo], u.placa?' · '+u.placa:'', u.activo?'':' · inactiva', porTxt)), est),
+  ...filas,
+  h('label',{class:'campo'},'Observaciones de la unidad',obs),
+  ed && h('div',{class:'acc-row'},
+   h('button',{class:'chico',onclick:()=>{ for(const k in b.slots) b.slots[k]=vacio(); b.obs=''; b.sucio=true; card.replaceWith(tarjeta(u)); opciones(); resumen(); marcar(); }},'Vaciar'),
+   btnG)
+ ].filter(Boolean));
+ refrescar();
+ return card;
+}
+function fila(u, s, d, ed, cambio){
+ const k = s.p+'-'+s.o;
+ const sel = h('select',{class:'selT','data-u':u.id,'data-k':k,'data-p':s.p,disabled:!ed,'aria-label':`${s.et} de ${u.codigo}`});
+ const selE = h('select',{disabled:!ed||!d.t,'aria-label':'Estado'}, ESTADOS.map(e=>h('option',{value:e.v,selected:e.v===d.e},e.t)));
+ const hora = h('input',{type:'time',value:d.h,'aria-label':'Hora de llegada',disabled:!ed||!d.t||!CON_HORA.has(d.e)});
+ const ob = h('input',{type:'text',value:d.o,maxlength:300,placeholder:'Observación',disabled:!ed||!d.t});
+ const f = h('div',{});
+ const pintar = () => f.className = 'fila ' + (d.t ? 'l-'+eCol(d.e) : '');
+ sel.addEventListener('change',()=>{ d.t=sel.value; if(!d.t){ Object.assign(d,vacio()); hora.value=''; ob.value=''; } selE.value=d.e; selE.disabled=ob.disabled=!ed||!d.t; hora.disabled=!ed||!d.t||!CON_HORA.has(d.e); pintar(); opciones(); cambio(); });
+ selE.addEventListener('change',()=>{ d.e=selE.value; const c=CON_HORA.has(d.e); hora.disabled=!ed||!c; if(!c){hora.value=d.h='';} pintar(); cambio(); });
+ hora.addEventListener('change',()=>{ d.h=hora.value; cambio(); });
+ ob.addEventListener('input',()=>{ d.o=ob.value; cambio(); });
+ pintar();
+ f.append(h('b',{},s.et), h('div',{class:'ctl'}, h('div',{class:'a'},sel,selE), h('div',{class:'b'},hora,ob)));
+ return f;
+}
+function opciones(){
+ const ocup = new Map();
+ for (const u of unisVisibles()) for (const [k,d] of Object.entries(borr[u.id]?.slots||{})) if (d.t) ocup.set(d.t,{u:u.id,k,c:u.codigo});
+ for (const sel of document.querySelectorAll('select.selT')){
+  const actual = borr[sel.dataset.u]?.slots[sel.dataset.k]?.t || '';
+  const p = sel.dataset.p;
+  const opt = t => { const o=ocup.get(t.id); const otro=o&&!(o.u===sel.dataset.u&&o.k===sel.dataset.k);
+   return h('option',{value:t.id,selected:t.id===actual,disabled:otro||(!t.activo&&t.id!==actual)}, t.nombre+(t.activo?'':' (inactivo)')+(otro?' — en '+o.c:'')); };
+  const vis = trab.filter(t=>t.activo||t.id===actual).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+  const afin = vis.filter(t=>t.puesto===p||t.puesto==='ambos'), otros = vis.filter(t=>!afin.includes(t));
+  if (actual && !vis.some(t=>t.id===actual)) otros.push({id:actual,nombre:'(trabajador eliminado)',activo:true});
+  sel.replaceChildren(h('option',{value:''},'— Sin asignar —'), h('optgroup',{label:p==='chofer'?'Choferes':'Auxiliares'},afin.map(opt)), otros.length&&h('optgroup',{label:'Otros'},otros.map(opt)));
+  sel.value = actual;
+ }
+}
+function resumen(){
+ const cnt={}; let n=0, reg=0;
+ const lista = unisVisibles();
+ for (const u of lista){ const b=borr[u.id]; if(!b) continue; if(b.existe) reg++; for(const d of Object.values(b.slots)) if(d.t){ n++; cnt[d.e]=(cnt[d.e]||0)+1; } }
+ $('resumenDia').replaceChildren(h('span',{class:'chip'},`Unidades registradas: ${reg}/${lista.length}`), h('span',{class:'chip'},`Personas asignadas: ${n}`), ...ESTADOS.filter(e=>cnt[e.v]).map(e=>ins(`${e.t}: ${cnt[e.v]}`,e.c)));
+}
+async function guardar(ids){
+ if (!db) return aviso('Sin conexión con la base de datos.', true);
+ const tp = trabPorId();
+ const patch = {fecha, unidades:{}};
+ // validación: un trabajador en una sola unidad
+ const visto = new Map();
+ for (const u of unisVisibles()) for (const d of Object.values(borr[u.id]?.slots||{})) if (d.t){ if (visto.has(d.t) && visto.get(d.t)!==u.id){ aviso(`${tp.get(d.t)?.nombre||'Un trabajador'} está en dos unidades. Corrígelo antes de guardar.`, true); return false; } visto.set(d.t,u.id); }
+ for (const id of ids){
+  const u = unis.find(x=>x.id===id), b = borr[id];
+  const puestos = Object.entries(b.slots).filter(([,d])=>d.t).map(([k,d])=>{ const [p,o]=k.split('-'); const t=tp.get(d.t); return {puesto:p, orden:Number(o), trabajadorId:d.t, nombre:t?.nombre||'', documento:t?.documento||'', estado:d.e, hora:CON_HORA.has(d.e)?d.h:'', obs:d.o.trim()}; });
+  patch.unidades[id] = {codigo:u.codigo, tipo:u.tipo, placa:u.placa||'', obs:b.obs.trim(), puestos, por:yo, at:new Date().toISOString()};
+ }
+ const ref = db.doc('registros/'+fecha);
+ try {
+  try { await ref.update(patch); }
+  catch(e){
+   if (e?.code!=='invalid_argument') throw e;
+   const l = await ref.acquire({holder:yo||'anon',ttlMs:5000}).catch(()=>({acquired:true}));
+   if (!l.acquired) await new Promise(r=>setTimeout(r,1500));
+   const s = await ref.get();
+   if (s.exists) await ref.update(patch); else await ref.set(patch);
+  }
+ } catch(e){ aviso(msgError(e), true); return false; }
+ for (const id of ids){ Object.assign(borr[id],{sucio:false, existe:patch.unidades[id].puestos.length>0, por:yo, at:patch.unidades[id].at}); }
+ marcar(); resumen();
+ aviso(ids.length>1?`Guardadas ${ids.length} unidades`:`${patch.unidades[ids[0]].codigo}: guardado`);
+ return true;
+}
+let desDia = null, timerDia = null;
+function suscribirDia(){
+ if (desDia) desDia();
+ diaDoc = null; diaListo = false; diaRecibido = false; borr = Object.fromEntries(Object.entries(borr).filter(([,b])=>b.sucio && b._f===fecha));
+ $('grilla').replaceChildren(h('p',{class:'sub'},'Cargando registro…'));
+ clearTimeout(timerDia);
+ timerDia = setTimeout(()=>{ if(!diaListo) $('grilla').prepend(h('div',{class:'banner'},'El servidor tarda en responder; lo que ves puede no estar actualizado.')); }, 10000);
+ desDia = db.doc('registros/'+fecha).onSnapshot(s => {
+  diaDoc = s.exists ? s.data() : null; diaRecibido = true;
+  if (!s.metadata.fromCache){ diaListo = true; clearTimeout(timerDia); }
+  dibujarRegistro();
+ }, e => { clearTimeout(timerDia); $('grilla').replaceChildren(h('div',{class:'banner'}, e.code==='revoked'?'Se perdió el acceso a los datos.':'No se pudo leer el registro. Recarga la página más tarde.')); });
+}
+function cambiarFecha(f){
+ if (!f || f===fecha) return;
+ if (hayCambios()) return confirmar('Hay cambios sin guardar. ¿Cambiar de fecha y descartarlos?').then(ok=>{ if(ok){ borr={}; fecha=f; suscribirDia(); } else $('fecha').value=fecha; });
+ borr = {}; fecha = f; suscribirDia();
+}
+$('fecha').addEventListener('change', e=>cambiarFecha(e.target.value));
+$('diaAnt').addEventListener('click', ()=>cambiarFecha(masDias(fecha,-1)));
+$('diaSig').addEventListener('click', ()=>cambiarFecha(masDias(fecha,1)));
+$('btnHoy').addEventListener('click', ()=>cambiarFecha(hoy()));
+$('btnGuardarTodo').addEventListener('click', async e=>{ e.target.disabled=true; const ids=Object.keys(borr).filter(k=>borr[k].sucio && unis.some(u=>u.id===k)); if(ids.length && await guardar(ids)) dibujarRegistro(); else marcar(); });
+$('btnCopiar').addEventListener('click', async ()=>{
+ if (!db) return;
+ let previo=null, pf=null;
+ try {
+  const q = await db.collection('registros').where('fecha','<',fecha).where('fecha','>=',masDias(fecha,-14)).orderBy('fecha','desc').limit(1).get();
+  if (!q.empty){ previo=q.docs[0].data(); pf=previo.fecha; }
+ } catch(e){ return aviso('No se pudo leer el día anterior.', true); }
+ if (!previo) return aviso('No hay registros en los 14 días anteriores.', true);
+ const tp = trabPorId(); const usados = new Set();
+ for (const b of Object.values(borr)) for (const d of Object.values(b.slots)) if (d.t) usados.add(d.t);
+ let n=0;
+ for (const u of unisVisibles()){
+  const b = borr[u.id], pr = previo.unidades?.[u.id];
+  if (!b || b.existe || b.sucio || !pr) continue;
+  let algo=false;
+  for (const p of pr.puestos||[]){ const k=p.puesto+'-'+p.orden; if(!b.slots[k]||!tp.get(p.trabajadorId)?.activo||usados.has(p.trabajadorId)) continue; b.slots[k]={...vacio(),t:p.trabajadorId}; usados.add(p.trabajadorId); algo=true; }
+  if (algo){ b.sucio=true; n++; }
+ }
+ $('grilla').replaceChildren(); dibujarRegistro(false);
+ aviso(n?`Se copiaron ${n} unidades del ${larga(pf)}. Revisa los estados y pulsa Guardar.`:'No había unidades vacías para copiar.');
+});
+
+// ---------------- Trabajadores ----------------
+function dibujarTrab(){
+ const q = $('buscarTrab').value.trim().toLowerCase(), f = $('filtroTrab').value;
+ const filas = trab.filter(t=>(f==='todos'||(f==='activos')===t.activo) && (!q||t.nombre.toLowerCase().includes(q)||(t.documento||'').toLowerCase().includes(q))).sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+ $('tablaTrab').tBodies[0].replaceChildren(...(filas.length?filas.map(t=>h('tr',{},
+  h('td',{},h('b',{},t.nombre), t.notas&&h('div',{class:'sub'},t.notas)), h('td',{},t.documento||'—'), h('td',{},t.telefono||'—'),
+  h('td',{},PUESTO_H[t.puesto]||t.puesto), h('td',{},t.activo?ins('Activo','verde'):ins('Inactivo','gris')),
+  h('td',{}, esAdmin && h('div',{class:'acc-row'},
+   h('button',{class:'chico',onclick:()=>editarTrab(t)},'Editar'),
+   h('button',{class:'chico',onclick:()=>escribir('trabajadores/'+t.id,{...t,activo:!t.activo},t.activo?'Trabajador desactivado':'Trabajador activado')},t.activo?'Desactivar':'Activar'))))):
+  [h('tr',{},h('td',{colspan:6,class:'sub'},'No hay trabajadores para mostrar.'))]));
+ $('nuevoTrab').hidden = !esAdmin;
+ $('notaTrab').textContent = esAdmin ? 'Para dar de baja a alguien con historial, desactívalo: así sus registros pasados se conservan.' : 'Solo la administradora puede agregar o modificar trabajadores.';
+}
+$('buscarTrab').addEventListener('input', dibujarTrab); $('filtroTrab').addEventListener('change', dibujarTrab);
+$('nuevoTrab').addEventListener('click', ()=>editarTrab(null));
+async function escribir(path, datos, msg){
+ const {id, ...cuerpo} = datos;
+ try { await db.doc(path).set(cuerpo); aviso(msg); return true; } catch(e){ aviso(msgError(e), true); return false; }
+}
+function editarTrab(t){
+ const nombre=h('input',{id:'fTrabNombre',required:true,minlength:2,maxlength:120,value:t?.nombre||''});
+ const doc=h('input',{id:'fTrabDoc',maxlength:20,inputmode:'numeric',value:t?.documento||''});
+ const tel=h('input',{id:'fTrabTel',type:'tel',maxlength:20,value:t?.telefono||''});
+ const pue=h('select',{id:'fTrabPuesto'},Object.entries(PUESTO_H).map(([v,x])=>h('option',{value:v,selected:(t?.puesto||'ambos')===v},x)));
+ const not=h('textarea',{id:'fTrabNotas',maxlength:500}); not.value=t?.notas||'';
+ dialogo(t?'Editar trabajador':'Nuevo trabajador',[
+  h('label',{class:'campo'},'Nombre completo *',nombre),h('label',{class:'campo'},'Documento (DNI u otro)',doc),
+  h('label',{class:'campo'},'Teléfono',tel),h('label',{class:'campo'},'Puesto habitual',pue),h('label',{class:'campo'},'Notas',not)],'Guardar', async ()=>{
+  const n=nombre.value.trim(); if(n.length<2) throw new Error('Escribe el nombre completo.');
+  const d=doc.value.trim(); if(d && trab.some(x=>x.documento===d && x.id!==t?.id)) throw new Error('Ya existe un trabajador con ese documento.');
+  const ok = await escribir('trabajadores/'+(t?.id||nuevoId()),{nombre:n,documento:d,telefono:tel.value.trim(),puesto:pue.value,notas:not.value.trim(),activo:t?t.activo:true},'Trabajador guardado');
+  if(!ok) throw new Error('No se guardó.');
+ });
+}
+
+// ---------------- Unidades ----------------
+function dibujarUni(){
+ const filas=[...unis].sort((a,b)=>a.codigo.localeCompare(b.codigo,'es'));
+ $('tablaUni').tBodies[0].replaceChildren(...(filas.length?filas.map(u=>h('tr',{},
+  h('td',{},h('b',{},u.codigo)), h('td',{},TIPO[u.tipo]+` (1 chofer + ${MAXAUX[u.tipo]} aux.)`), h('td',{},u.placa||'—'), h('td',{},u.descripcion||'—'),
+  h('td',{},u.activo?ins('Activa','verde'):ins('Inactiva','gris')),
+  h('td',{}, esAdmin && h('div',{class:'acc-row'},
+   h('button',{class:'chico',onclick:()=>editarUni(u)},'Editar'),
+   h('button',{class:'chico',onclick:()=>escribir('unidades/'+u.id,{...u,activo:!u.activo},u.activo?'Unidad desactivada':'Unidad activada')},u.activo?'Desactivar':'Activar'))))):
+  [h('tr',{},h('td',{colspan:6,class:'sub'},'Aún no hay unidades.'))]));
+ $('nuevaUni').hidden = !esAdmin;
+}
+$('nuevaUni').addEventListener('click', ()=>editarUni(null));
+function editarUni(u){
+ const cod=h('input',{id:'fUniCod',required:true,maxlength:30,value:u?.codigo||'',placeholder:'Ej.: CAM-01'});
+ const tipo=h('select',{id:'fUniTipo'},Object.entries(TIPO).map(([v,x])=>h('option',{value:v,selected:(u?.tipo||'camion')===v},x)));
+ const pla=h('input',{id:'fUniPlaca',maxlength:15,value:u?.placa||''});
+ const des=h('input',{id:'fUniDesc',maxlength:200,value:u?.descripcion||''});
+ dialogo(u?'Editar unidad':'Nueva unidad',[h('label',{class:'campo'},'Código *',cod),h('label',{class:'campo'},'Tipo *',tipo),h('label',{class:'campo'},'Placa',pla),h('label',{class:'campo'},'Descripción',des)],'Guardar', async ()=>{
+  const c=cod.value.trim().toUpperCase(); if(!c) throw new Error('Escribe el código.');
+  if(unis.some(x=>x.codigo===c && x.id!==u?.id)) throw new Error('Ya existe una unidad con ese código.');
+  const ok = await escribir('unidades/'+(u?.id||nuevoId()),{codigo:c,tipo:tipo.value,placa:pla.value.trim().toUpperCase(),descripcion:des.value.trim(),activo:u?u.activo:true},'Unidad guardada');
+  if(!ok) throw new Error('No se guardó.');
+ });
+}
+
+// ---------------- Diálogo ----------------
+let dlgAccion=null;
+function dialogo(titulo, campos, ok, accion){
+ $('dlgTitulo').textContent=titulo; $('dlgCuerpo').replaceChildren(...campos); $('dlgError').textContent=''; $('dlgOk').textContent=ok; $('dlgOk').disabled=false;
+ dlgAccion=accion; $('dlg').showModal(); $('dlgCuerpo').querySelector('input,select,textarea')?.focus();
+}
+function confirmar(texto){ return new Promise(r=>{ dialogo('Confirmar',[h('p',{},texto)],'Sí, continuar',async()=>r(true)); $('dlg').addEventListener('close',()=>r(false),{once:true}); }); }
+$('dlgForm').addEventListener('submit', async e=>{ e.preventDefault(); $('dlgOk').disabled=true; try{ await dlgAccion?.(); $('dlg').close(); } catch(err){ $('dlgError').textContent=err.message; $('dlgOk').disabled=false; } });
+$('dlgCancelar').addEventListener('click', ()=>$('dlg').close());
+
+// ---------------- Reportes y CSV ----------------
+let pestana='diario', filasDiario=[], filasMes=[], resumenMes=[];
+const COLS = [['Fecha',r=>r.fecha],['Unidad',r=>r.codigo],['Tipo',r=>TIPO[r.tipo]||r.tipo],['Placa',r=>r.placa],['Puesto',r=>r.puesto==='chofer'?'Chofer':'Auxiliar '+r.orden],['Trabajador',r=>r.nombre],['Documento',r=>r.documento],['Estado',r=>eTxt(r.estado)],['Hora llegada',r=>r.hora],['Observación',r=>r.obs],['Observaciones unidad',r=>r.obsU]];
+function aplanar(doc){
+ const out=[]; const tp=trabPorId();
+ for (const [uid,u] of Object.entries(doc?.unidades||{})) for (const p of u.puestos||[]) out.push({fecha:doc.fecha, uid, codigo:u.codigo, tipo:u.tipo, placa:u.placa, puesto:p.puesto, orden:p.orden, tid:p.trabajadorId, nombre:tp.get(p.trabajadorId)?.nombre||p.nombre, documento:tp.get(p.trabajadorId)?.documento||p.documento, estado:p.estado, hora:p.hora, obs:p.obs, obsU:u.obs});
+ return out.sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.codigo.localeCompare(b.codigo,'es')||a.puesto.localeCompare(b.puesto)||a.orden-b.orden);
+}
+function csv(cols, filas){
+ const c = v => { let s=v==null?'':String(v); if(/^[=+\-@\t\r]/.test(s)) s="'"+s; return /[";\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+ return '\uFEFF'+[cols.map(x=>c(x[0])).join(';'),...filas.map(f=>cols.map(x=>c(x[1](f))).join(';'))].join('\r\n');
+}
+async function bajar(nombre, texto){
+ let d = null; try { d = await window.claude?.use?.('downloads'); } catch(e){ d = null; }
+ if (!d) return copiar(texto, 'No se puede descargar aquí; copié el CSV. Pégalo en un archivo .csv o en Excel.');
+ try { await d.save({filename:nombre, data:new Blob([texto],{type:'text/csv;charset=utf-8'})}); }
+ catch(e){ copiar(texto,'La descarga no se completó; copié el CSV para que lo pegues.'); }
+}
+async function copiar(texto, msg){ try{ await navigator.clipboard.writeText(texto.replace(/^\uFEFF/,'')); aviso(msg||'CSV copiado. Pégalo en Excel u Hojas de cálculo.'); } catch(e){ aviso('No se pudo copiar.', true); } }
+function tabla(cabs, filas){ return h('div',{class:'scroll'},h('table',{class:'stack'},h('thead',{},h('tr',{},cabs.map(c=>h('th',{},c)))),h('tbody',{},filas))); }
+async function cargarDiario(){
+ const f = $('repFecha').value || hoy(); $('repFecha').value=f;
+ const cu = $('repDiarioCuerpo'); cu.replaceChildren(h('p',{class:'sub'},'Cargando…'));
+ if (!db) return;
+ try {
+  const s = await db.doc('registros/'+f).get();
+  filasDiario = aplanar(s.exists?s.data():null);
+  const conReg = new Set(Object.entries(s.data()?.unidades||{}).filter(([,u])=>(u.puestos||[]).length).map(([k])=>k));
+  const sin = unis.filter(u=>u.activo && !conReg.has(u.id)).map(u=>u.codigo).sort();
+  const cnt={}; for(const r of filasDiario) cnt[r.estado]=(cnt[r.estado]||0)+1;
+  const trabajaron = filasDiario.filter(r=>CON_HORA.has(r.estado)).length;
+  cu.replaceChildren(
+   h('p',{class:'larga'},larga(f)),
+   h('div',{class:'big'},h('div',{class:'cifra'},h('b',{},filasDiario.length),h('span',{},'personas registradas')),h('div',{class:'cifra'},h('b',{},trabajaron),h('span',{},'trabajaron (presente o tardanza)')),h('div',{class:'cifra'},h('b',{},conReg.size+'/'+unis.filter(u=>u.activo).length),h('span',{},'unidades con registro'))),
+   h('div',{class:'chips'},ESTADOS.filter(e=>cnt[e.v]).map(e=>ins(`${e.t}: ${cnt[e.v]}`,e.c))),
+   sin.length>0 && h('div',{class:'banner'},'Unidades activas sin registro: '+sin.join(', ')),
+   filasDiario.length ? tabla(['Unidad','Puesto','Trabajador','Estado','Hora','Observación'], filasDiario.map(r=>h('tr',{},h('td',{},h('b',{},r.codigo),' ',h('span',{class:'sub'},TIPO[r.tipo])),h('td',{},r.puesto==='chofer'?'Chofer':'Auxiliar '+r.orden),h('td',{},r.nombre),h('td',{},ins(eTxt(r.estado),eCol(r.estado))),h('td',{},r.hora||'—'),h('td',{},[r.obs,r.obsU].filter(Boolean).join(' · ')||'—')))) : h('p',{class:'sub'},'No hay asistencia registrada en esta fecha.'));
+ } catch(e){ cu.replaceChildren(h('p',{class:'err'},'No se pudo cargar el reporte.')); }
+}
+async function cargarMensual(){
+ const m = $('repMes').value || hoy().slice(0,7); $('repMes').value=m;
+ const cu = $('repMensualCuerpo'); cu.replaceChildren(h('p',{class:'sub'},'Cargando…'));
+ if (!db) return;
+ try {
+  const q = await db.collection('registros').where('fecha','>=',m+'-01').where('fecha','<=',finMes(m)).get();
+  filasMes = q.docs.flatMap(d=>aplanar(d.data()));
+  const por = new Map();
+  for (const r of filasMes){ let x=por.get(r.tid); if(!x){ x={nombre:r.nombre,documento:r.documento,total:0,trab:0,chofer:0,auxiliar:0}; por.set(r.tid,x); } x.total++; x[r.estado]=(x[r.estado]||0)+1; if(CON_HORA.has(r.estado)) x.trab++; x[r.puesto]++; }
+  resumenMes = [...por.values()].sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));
+  if (!resumenMes.length) return cu.replaceChildren(h('p',{class:'sub'},'No hay registros en este mes.'));
+  const vis = ESTADOS.filter(e=>resumenMes.some(r=>r[e.v]));
+  const max = Math.max(...resumenMes.map(r=>r.trab),1);
+  cu.replaceChildren(
+   h('div',{class:'big'},h('div',{class:'cifra'},h('b',{},new Set(filasMes.map(r=>r.fecha)).size),h('span',{},'días con registro')),h('div',{class:'cifra'},h('b',{},resumenMes.length),h('span',{},'trabajadores')),h('div',{class:'cifra'},h('b',{},filasMes.filter(r=>r.estado==='falta').length),h('span',{},'faltas en el mes'))),
+   tabla(['Trabajador','Trabajados','Registrados',...vis.map(e=>e.t),'Chofer','Auxiliar'], resumenMes.map(r=>h('tr',{},
+    h('td',{},h('b',{},r.nombre),r.documento&&h('div',{class:'sub'},r.documento)),
+    h('td',{},h('div',{style:'display:flex;gap:8px;align-items:center'},h('b',{style:'width:2ch;text-align:right'},r.trab),h('span',{style:`display:block;height:10px;border-radius:5px;background:var(--ink);width:${Math.round(r.trab/max*100)}px`}))),
+    h('td',{class:'n'},r.total), ...vis.map(e=>h('td',{class:'n'},r[e.v]||0)), h('td',{class:'n'},r.chofer), h('td',{class:'n'},r.auxiliar)))));
+ } catch(e){ cu.replaceChildren(h('p',{class:'err'},'No se pudo cargar el reporte mensual.')); }
+}
+const COLS_RES = () => [['Trabajador',r=>r.nombre],['Documento',r=>r.documento],['Días registrados',r=>r.total],['Días trabajados',r=>r.trab],...ESTADOS.map(e=>[e.t,r=>r[e.v]||0]),['Como chofer',r=>r.chofer],['Como auxiliar',r=>r.auxiliar]];
+$('repFecha').addEventListener('change', cargarDiario); $('repMes').addEventListener('change', cargarMensual);
+$('csvDiario').addEventListener('click', ()=>bajar(`asistencia_${$('repFecha').value}.csv`, csv(COLS, filasDiario)));
+$('copDiario').addEventListener('click', ()=>copiar(csv(COLS, filasDiario)));
+$('csvResumen').addEventListener('click', ()=>bajar(`asistencia_resumen_${$('repMes').value}.csv`, csv(COLS_RES(), resumenMes)));
+$('csvDetalle').addEventListener('click', ()=>bajar(`asistencia_detalle_${$('repMes').value}.csv`, csv(COLS, filasMes)));
+$('copResumen').addEventListener('click', ()=>copiar(csv(COLS_RES(), resumenMes)));
+function verPestana(p){ pestana=p; $('tabDiario').setAttribute('aria-selected',p==='diario'); $('tabMensual').setAttribute('aria-selected',p==='mensual'); $('repDiario').hidden=p!=='diario'; $('repMensual').hidden=p!=='mensual'; (p==='diario'?cargarDiario:cargarMensual)(); }
+$('tabDiario').addEventListener('click',()=>verPestana('diario')); $('tabMensual').addEventListener('click',()=>verPestana('mensual'));
+
+addEventListener('beforeunload', e=>{ if(hayCambios()){ e.preventDefault(); e.returnValue=''; } });
+
+// ---------------- Arranque ----------------
+const hot = window.claude?.hot;
+function arrancar(prev){
+ if (prev?.fecha) fecha = prev.fecha;
+ if (prev?.borr) for (const [k,b] of Object.entries(prev.borr)) borr[k] = {...b, _f:fecha};
+ $('fecha').value = fecha; $('fechaLarga').textContent = larga(fecha);
+ $('repFecha').value = hoy(); $('repMes').value = hoy().slice(0,7);
+ mostrar();
+ conectar();
+}
+async function conectar(){
+ const espera = setTimeout(()=>{ $('estadoConexion').textContent='No se pudo conectar con la base de datos. Abre esta página con tu cuenta de Claude e invitación.'; }, 12000);
+ try { [db, user] = await Promise.all([window.claude?.use?.('db') ?? null, window.claude?.use?.('user') ?? null]); } catch(e){ db = null; }
+ clearTimeout(espera);
+ if (!db){ $('estadoConexion').textContent='Esta página necesita que inicies sesión en Claude y que la administradora te haya invitado.'; return; }
+ $('estadoConexion').hidden = true;
+ esAdmin = (await user?.isOwner?.()) ?? false;
+ yo = (await user?.id?.()) ?? null;
+ const me = await user?.me?.().catch(()=>null);
+ $('quienNombre').textContent = me?.name || 'Usuaria';
+ $('quienRol').hidden = false; $('quienRol').textContent = esAdmin ? 'Administradora' : 'Registradora';
+ db.collection('trabajadores').onSnapshot(s=>{ trab=s.docs.map(d=>({id:d.id,...d.data()})); dibujarTrab(); opciones(); }, ()=>{});
+ db.collection('unidades').onSnapshot(s=>{ unis=s.docs.map(d=>({id:d.id,...d.data()})); dibujarUni(); if(diaRecibido) dibujarRegistro(); }, ()=>{});
+ suscribirDia();
+ if (vista==='reportes') mostrar();
+}
+if (hot) hot.ready(arrancar); else arrancar({});
+}
+</script>
+</body>
+</html>
