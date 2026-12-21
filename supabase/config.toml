@@ -1,0 +1,19 @@
+# Configuración para desarrollo local con Supabase CLI (`supabase start`).
+# En el proyecto en la nube, estos ajustes se hacen en el Dashboard (ver README).
+project_id = "control-asistencia-reparto"
+
+[api]
+schemas = ["public"]          # "privado" NO se expone
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173"]
+enable_signup = false         # sin registro público
+minimum_password_length = 10
+
+[auth.email]
+enable_signup = false
+enable_confirmations = false
+
+[functions.gestionar-usuarios]
+verify_jwt = true
